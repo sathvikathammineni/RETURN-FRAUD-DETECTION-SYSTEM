@@ -1,0 +1,323 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="return-page">
+
+    <!-- LEFT SIDE: RETURN REQUEST FORM -->
+
+    <div class="return-form-card">
+
+        <h1>Submit Return Request</h1>
+        <p>Enter the order and package details accurately.</p>
+
+        <form method="POST" action="{{ url_for('return_request') }}">
+
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" name="product"
+                       placeholder="Example: Laptop" required>
+            </div>
+
+            <div class="form-group">
+                <label>Item Value (₹)</label>
+                <input type="number" name="price"
+                       min="0.01" step="0.01"
+                       placeholder="Example: 25000" required>
+            </div>
+
+            <div class="form-group">
+                <label>Customer Account Age (Days)</label>
+                <input type="number" name="account_age"
+                       min="0" placeholder="Example: 30" required>
+            </div>
+
+            <div class="form-group">
+                <label>Previous Return Requests</label>
+                <input type="number" name="previous_returns"
+                       min="0" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>Return Reason</label>
+                <select name="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Damaged Item">Damaged Item</option>
+                    <option value="Wrong Item">Wrong Item</option>
+                    <option value="Missing Item">Missing Item</option>
+                    <option value="Changed Mind">Changed Mind</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Expected Package Weight (g)</label>
+                <input type="number" name="expected_weight"
+                       min="0.01" step="0.01"
+                       placeholder="Example: 1000" required>
+            </div>
+
+            <div class="form-group">
+                <label>Received Package Weight (g)</label>
+                <input type="number" name="received_weight"
+                       min="0" step="0.01"
+                       placeholder="Example: 700" required>
+            </div>
+
+            <div class="form-group">
+                <label>Previously Banned Devices</label>
+                <input type="number" name="banned_devices"
+                       min="0" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>New Payment Card Used?</label>
+                <select name="new_payment_card" required>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <h3>Order and Return Dates</h3>
+
+            <div class="form-group">
+                <label>Order Date</label>
+                <input type="date" name="order_date"
+                       id="order_date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Delivery Date</label>
+                <input type="date" name="delivery_date"
+                       id="delivery_date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Return Request Date</label>
+                <input type="date" name="return_date"
+                       id="return_date" required>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Submit Return Request
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: LATEST RETURN TRACKING -->
+
+    <div class="latest-request-card">
+
+        <h2>Latest Return Request</h2>
+
+        {% if latest_request %}
+
+            <p>Tracking ID</p>
+
+            <h3>
+                {{ latest_request.tracking_id or "Not Available Yet" }}
+            </h3>
+
+            <div class="tracking-summary">
+
+                <div class="tracking-summary-item">
+                    <span>Risk Score</span>
+                    <strong>{{ latest_request.risk_score }} / 100</strong>
+                </div>
+
+                <div class="tracking-summary-item">
+                    <span>Risk Level</span>
+                    <strong>{{ latest_request.risk_level }}</strong>
+                </div>
+
+                <div class="tracking-summary-item">
+                    <span>Request Status</span>
+                    <strong>{{ latest_request.status }}</strong>
+                </div>
+
+                <div class="tracking-summary-item">
+                    <span>Product</span>
+                    <strong>{{ latest_request.product }}</strong>
+                </div>
+
+            </div>
+
+            <h3>Return Tracking Timeline</h3>
+
+            <p class="timeline-note">
+                Pickup dates are estimates, not live courier updates.
+            </p>
+
+            <div class="return-timeline">
+
+                <!-- Return Requested -->
+
+                <div class="timeline-item completed">
+
+                    <span class="timeline-dot"></span>
+
+                    <div>
+                        <strong>Return Requested</strong>
+                        <p>{{ latest_request.return_date }}</p>
+                        <small>Request date entered by you</small>
+                    </div>
+
+                </div>
+
+
+                <!-- Pickup Scheduled -->
+
+                <div class="timeline-item
+                    {% if latest_request.pickup_date %}completed{% endif %}">
+
+                    <span class="timeline-dot"></span>
+
+                    <div>
+                        <strong>Pickup Scheduled</strong>
+
+                        {% if latest_request.pickup_date %}
+
+                            <p>
+                                Expected:
+                                {{ latest_request.pickup_date[8:10] }}-{{ latest_request.pickup_date[5:7] }}-{{ latest_request.pickup_date[0:4] }}
+                            </p>
+
+                            <small>Expected pickup date</small>
+
+                        {% else %}
+
+                            <p>Not scheduled yet</p>
+                            <small>Waiting for staff to schedule pickup</small>
+
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                <!-- Product Picked Up -->
+
+                <div class="timeline-item
+                    {% if latest_request.pickup_status in ['Product Picked Up', 'Product In Transit', 'Return Completed'] %}completed{% endif %}">
+
+                    <span class="timeline-dot"></span>
+
+                    <div>
+                        <strong>Product Picked Up</strong>
+
+                        {% if latest_request.pickup_status in ['Product Picked Up', 'Product In Transit', 'Return Completed'] %}
+                            <p>Pickup completed</p>
+                            <small>Product collected</small>
+                        {% else %}
+                            <p>Awaiting update</p>
+                            <small>Product collection pending</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                <!-- Product In Transit -->
+
+                <div class="timeline-item
+                    {% if latest_request.pickup_status in ['Product In Transit', 'Return Completed'] %}completed{% endif %}">
+
+                    <span class="timeline-dot"></span>
+
+                    <div>
+                        <strong>Product In Transit</strong>
+
+                        {% if latest_request.pickup_status in ['Product In Transit', 'Return Completed'] %}
+                            <p>In transit</p>
+                            <small>Product is on its way back</small>
+                        {% else %}
+                            <p>Awaiting update</p>
+                            <small>Not yet in transit</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+
+                <!-- Return Completed -->
+
+                <div class="timeline-item
+                    {% if latest_request.pickup_status == 'Return Completed' %}completed{% endif %}">
+
+                    <span class="timeline-dot"></span>
+
+                    <div>
+                        <strong>Return Completed</strong>
+
+                        {% if latest_request.pickup_status == 'Return Completed' %}
+                            <p>Completed</p>
+                            <small>Return process completed</small>
+                        {% else %}
+                            <p>Awaiting update</p>
+                            <small>Return process not completed</small>
+                        {% endif %}
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% if latest_request.tracking_id %}
+
+                <a href="{{ url_for('track_return', tracking_id=latest_request.tracking_id) }}">
+                    View Full Tracking Details
+                </a>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>Your latest return request details will appear here.</p>
+
+            <div class="empty-state">
+                <p>
+                    Submit a return request to view your risk score,
+                    request status and tracking timeline.
+                </p>
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('customer_dashboard') }}">
+            View All Return Requests
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- DATE VALIDATION -->
+
+<script>
+
+    const today = new Date().toISOString().split("T")[0];
+
+    const orderDate = document.getElementById("order_date");
+    const deliveryDate = document.getElementById("delivery_date");
+    const returnDate = document.getElementById("return_date");
+
+    orderDate.max = today;
+    deliveryDate.max = today;
+    returnDate.max = today;
+
+    orderDate.addEventListener("change", function () {
+        deliveryDate.min = this.value;
+        returnDate.min = deliveryDate.value || this.value;
+    });
+
+    deliveryDate.addEventListener("change", function () {
+        returnDate.min = this.value;
+    });
+
+</script>
+
+{% endblock %}

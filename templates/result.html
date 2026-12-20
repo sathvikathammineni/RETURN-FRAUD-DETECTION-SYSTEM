@@ -1,0 +1,78 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="result-container">
+
+    <div class="result-card">
+
+        <h1>Return Request Result</h1>
+
+        <p>Your return request has been successfully submitted.</p>
+
+        <div class="result-details">
+
+            <p><strong>Request ID:</strong> #{{ return_data.id }}</p>
+
+            <p><strong>Product Name:</strong> {{ return_data.product }}</p>
+
+            <p><strong>Item Value:</strong> ₹{{ "%.2f"|format(return_data.price) }}</p>
+
+            <p><strong>Risk Score:</strong> {{ return_data.risk_score }}/100</p>
+
+            <p><strong>Risk Level:</strong> {{ return_data.risk_level }}</p>
+
+            <p><strong>Status:</strong> {{ return_data.status }}</p>
+
+            <p><strong>Risk Factors:</strong> {{ return_data.staff_reason or "No major risk factors identified." }}</p>
+
+            {% if return_data.tracking_id %}
+                <p>
+                    <strong>Tracking ID:</strong>
+                    {{ return_data.tracking_id }}
+                </p>
+            {% endif %}
+
+        </div>
+
+        {% if return_data.status == "Approved" %}
+
+            <div class="result-message success">
+                Your return request has been approved!
+            </div>
+
+            <p>Your tracking ID has been generated.</p>
+
+            <a class="primary-btn"
+               href="{{ url_for('track_return', tracking_id=return_data.tracking_id) }}">
+                Track Return
+            </a>
+
+        {% elif return_data.status == "Pending Staff Review" %}
+
+            <div class="result-message warning">
+                Your request has been sent to the staff for review.
+            </div>
+
+            <p>Please wait until the staff reviews your request.</p>
+
+        {% else %}
+
+            <div class="result-message error">
+                Your return request has been rejected.
+            </div>
+
+        {% endif %}
+
+        <br>
+
+        <a href="{{ url_for('customer_dashboard') }}">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

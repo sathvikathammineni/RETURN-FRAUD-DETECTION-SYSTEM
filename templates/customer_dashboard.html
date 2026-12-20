@@ -1,0 +1,263 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="return-page">
+
+    <!-- LEFT SIDE: RETURN REQUEST FORM -->
+
+    <div class="return-form-card">
+
+        <h2>Submit Return Request</h2>
+        <p>Enter the order and package details accurately.</p>
+
+        <form method="POST" action="{{ url_for('return_request') }}">
+
+            <div class="form-group">
+                <label>Product Name</label>
+                <input type="text" name="product"
+                       placeholder="Example: Laptop" required>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Item Value (₹)</label>
+                    <input type="number" name="price"
+                           min="0.01" step="0.01"
+                           placeholder="Example: 25000" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Account Age (Days)</label>
+                    <input type="number" name="account_age"
+                           min="0" placeholder="Example: 30" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Previous Return Requests</label>
+                <input type="number" name="previous_returns"
+                       min="0" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>Return Reason</label>
+                <select name="reason" required>
+                    <option value="">Select a reason</option>
+                    <option value="Damaged Item">Damaged Item</option>
+                    <option value="Wrong Item">Wrong Item</option>
+                    <option value="Missing Item">Missing Item</option>
+                    <option value="Changed Mind">Changed Mind</option>
+                </select>
+            </div>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Expected Package Weight (g)</label>
+                    <input type="number" name="expected_weight"
+                           min="0.01" step="0.01"
+                           placeholder="Example: 400" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Received Package Weight (g)</label>
+                    <input type="number" name="received_weight"
+                           min="0" step="0.01"
+                           placeholder="Example: 400" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Previously Banned Devices</label>
+                <input type="number" name="banned_devices"
+                       min="0" value="0" required>
+            </div>
+
+            <div class="form-group">
+                <label>New Payment Card Used?</label>
+                <select name="new_payment_card" required>
+                    <option value="0">No</option>
+                    <option value="1">Yes</option>
+                </select>
+            </div>
+
+            <h3>Order and Return Dates</h3>
+
+            <div class="form-row">
+
+                <div class="form-group">
+                    <label>Order Date</label>
+                    <input type="date" name="order_date"
+                           id="order_date" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Delivery Date</label>
+                    <input type="date" name="delivery_date"
+                           id="delivery_date" required>
+                </div>
+
+            </div>
+
+            <div class="form-group">
+                <label>Return Request Date</label>
+                <input type="date" name="return_date"
+                       id="return_date" required>
+            </div>
+
+            <button type="submit" class="primary-btn">
+                Submit Return Request
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- RIGHT SIDE: LATEST RETURN REQUEST -->
+
+    <div class="latest-request-card">
+
+        <h2>Latest Return Request</h2>
+
+        {% if latest_request %}
+
+            <p>Tracking ID</p>
+
+            <h3>
+                {{ latest_request.tracking_id or "Not Available Yet" }}
+            </h3>
+
+            <div class="tracking-summary">
+
+                <div>
+                    <small>Product</small>
+                    <h3>{{ latest_request.product }}</h3>
+                </div>
+
+                <div>
+                    <small>Risk Score</small>
+                    <h3>{{ latest_request.risk_score }} / 100</h3>
+                </div>
+
+                <div>
+                    <small>Risk Level</small>
+                    <h3>{{ latest_request.risk_level }}</h3>
+                </div>
+
+                <div>
+                    <small>Request Status</small>
+                    <h3>{{ latest_request.status }}</h3>
+                </div>
+
+            </div>
+
+            {% if latest_request.status == "Pending Staff Review" %}
+
+                <div class="request-message">
+
+                    <h3>Pending Staff Review</h3>
+
+                    <p>
+                        Your return request has been sent to our staff
+                        for verification. Please wait for approval.
+                    </p>
+
+                </div>
+
+            {% elif latest_request.status == "Approved" %}
+
+                <div class="request-message">
+
+                    <h3>Return Request Approved</h3>
+
+                    <p>
+                        Your return request has been approved.
+                    </p>
+
+                    <p>
+                        <strong>Estimated Pickup Date:</strong>
+
+                        {% if latest_request.pickup_date %}
+
+                            {{ latest_request.pickup_date[8:10] }}-{{ latest_request.pickup_date[5:7] }}-{{ latest_request.pickup_date[2:4] }}
+
+                        {% else %}
+
+                            Awaiting pickup date from staff
+
+                        {% endif %}
+
+                    </p>
+
+                </div>
+
+            {% elif latest_request.status == "Rejected" %}
+
+                <div class="request-message">
+
+                    <h3>Return Request Rejected</h3>
+
+                    <p>
+                        Your return request was rejected after staff verification.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        {% else %}
+
+            <p>Your latest return request details will appear here.</p>
+
+            <div class="empty-state">
+
+                <p>
+                    Submit a return request to view its risk score,
+                    status and tracking details.
+                </p>
+
+            </div>
+
+        {% endif %}
+
+        <a href="{{ url_for('customer_dashboard') }}">
+            Refresh Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+
+<!-- DATE VALIDATION -->
+
+<script>
+
+    const today = new Date().toISOString().split("T")[0];
+
+    const orderDate = document.getElementById("order_date");
+    const deliveryDate = document.getElementById("delivery_date");
+    const returnDate = document.getElementById("return_date");
+
+    orderDate.max = today;
+    deliveryDate.max = today;
+    returnDate.max = today;
+
+    orderDate.addEventListener("change", function () {
+        deliveryDate.min = this.value;
+        returnDate.min = deliveryDate.value || this.value;
+    });
+
+    deliveryDate.addEventListener("change", function () {
+        returnDate.min = this.value;
+    });
+
+</script>
+
+{% endblock %}

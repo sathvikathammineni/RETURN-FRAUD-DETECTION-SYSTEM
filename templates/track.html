@@ -1,0 +1,125 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <div class="tracking-card">
+
+        <h1>Return Tracking</h1>
+        <p>Track your product return request.</p>
+
+        <div class="tracking-details">
+
+            <p><strong>Tracking ID:</strong> {{ return_data.tracking_id }}</p>
+
+            <p><strong>Request ID:</strong> {{ return_data.id }}</p>
+
+            <p><strong>Product:</strong> {{ return_data.product }}</p>
+
+            <p><strong>Risk Score:</strong> {{ return_data.risk_score }}/100</p>
+
+            <p><strong>Risk Level:</strong> {{ return_data.risk_level }}</p>
+
+            <p><strong>Return Status:</strong> {{ return_data.status }}</p>
+
+        </div>
+
+        <hr>
+
+        <h2>Pickup Details</h2>
+
+        <p>
+            <strong>Expected Pickup Date:</strong>
+
+            {% if return_data.pickup_date %}
+                {{ return_data.pickup_date[8:10] }}-{{ return_data.pickup_date[5:7] }}-{{ return_data.pickup_date[0:4] }}
+            {% else %}
+                Pickup date not scheduled yet
+            {% endif %}
+        </p>
+
+        <p>
+            <strong>Pickup Status:</strong>
+            {{ return_data.pickup_status or "Pickup Pending" }}
+        </p>
+
+        <hr>
+
+        <h2>Pickup Progress</h2>
+
+        {% set stages = [
+            "Pickup Scheduled",
+            "Product Picked Up",
+            "Product In Transit",
+            "Return Completed"
+        ] %}
+
+        {% set current_status = return_data.pickup_status or "Pickup Pending" %}
+        {% set ns = namespace(reached=false) %}
+
+        <div class="tracking-progress">
+
+            {% for stage in stages %}
+
+                <div class="tracking-step">
+
+                    {% if current_status == "Pickup Pending" %}
+
+                        <span class="tracking-dot">○</span>
+
+                    {% elif ns.reached %}
+
+                        <span class="tracking-dot">○</span>
+
+                    {% elif stage == current_status %}
+
+                        <span class="tracking-dot completed">✓</span>
+                        {% set ns.reached = true %}
+
+                    {% else %}
+
+                        <span class="tracking-dot completed">✓</span>
+
+                    {% endif %}
+
+                    <p>{{ stage }}</p>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% if current_status == "Pickup Pending" %}
+
+            <p>Staff has not scheduled your product pickup yet.</p>
+
+        {% elif current_status == "Pickup Scheduled" %}
+
+            <p>Your product pickup has been scheduled.</p>
+
+        {% elif current_status == "Product Picked Up" %}
+
+            <p>Your product has been picked up.</p>
+
+        {% elif current_status == "Product In Transit" %}
+
+            <p>Your product is on its way back.</p>
+
+        {% elif current_status == "Return Completed" %}
+
+            <p>Your return process has been completed successfully.</p>
+
+        {% endif %}
+
+        <a href="{{ url_for('customer_dashboard') }}" class="btn">
+            Back to Dashboard
+        </a>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,87 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-container">
+
+    <h1>Return Analytics</h1>
+
+    <p>Overview of return requests and their patterns.</p>
+
+    <!-- Return Reasons -->
+
+    <h2>Return Requests by Reason</h2>
+
+    {% if reason_stats %}
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Return Reason</th>
+                    <th>Total Requests</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in reason_stats %}
+                <tr>
+                    <td>{{ item.reason }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p>No return reason data available.</p>
+
+    {% endif %}
+
+
+    <!-- Return Status -->
+
+    <h2>Return Requests by Status</h2>
+
+    {% if status_stats %}
+
+    <div class="table-container">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Return Status</th>
+                    <th>Total Requests</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for item in status_stats %}
+                <tr>
+                    <td>{{ item.status }}</td>
+                    <td>{{ item.total }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+    {% else %}
+
+    <p>No return status data available.</p>
+
+    {% endif %}
+
+    <a href="{{ url_for('staff_dashboard') }}" class="btn">
+        Back to Dashboard
+    </a>
+
+</div>
+
+{% endblock %}
